@@ -1,0 +1,7 @@
+"0","daily_activity <- daily_activity%>%"
+"0","  mutate(date = as.Date(mdy(ActivityDate)),"
+"0","         numeric_day = wday(date, week_start = 1),"
+"0","         day_week = factor(numeric_day, "
+"0","                           levels = 1:7, labels = c(""Monday"", ""Tuesday"",""Wednesday"","
+"0","                                                    ""Thursday"", ""Friday"", ""Saturday"","
+"0","                                                    ""Sunday"")))"

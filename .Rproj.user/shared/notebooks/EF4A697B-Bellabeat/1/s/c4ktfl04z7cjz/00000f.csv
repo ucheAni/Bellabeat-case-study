@@ -1,0 +1,4 @@
+"0","daily_activity <- read_csv(""dailyActivity_merged.csv"")"
+"0","heartrate <- read_csv(""heartrate_seconds_merged.csv"")"
+"0","hourly_steps <- read_csv(""hourlySteps_merged.csv"")"
+"0","hourly_Calories <- read_csv(""hourlyCalories_merged.csv"")"

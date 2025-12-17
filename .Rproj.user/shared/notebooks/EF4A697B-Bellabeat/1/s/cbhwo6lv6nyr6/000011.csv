@@ -1,0 +1,4 @@
+"0","average_daily <- daily_activity%>%"
+"0","  group_by(day_week)%>%"
+"0","  summarise("
+"0","    avg_steps = mean(TotalSteps))"

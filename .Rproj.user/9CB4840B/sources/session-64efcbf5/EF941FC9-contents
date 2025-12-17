@@ -1,0 +1,87 @@
+install.packages("tidyverse")
+library(tidyverse)
+daily_activity <- read_csv("dailyActivity_merged.csv")
+heartrate <- read_csv("heartrate_seconds_merged.csv")
+hourly_steps <- read_csv("hourlySteps_merged.csv")
+hourly_Calories <- read_csv("hourlyCalories_merged.csv")
+head(daily_activity)
+colnames(daily_activity)
+View(daily_activity)
+summary(daily_activity)
+daily_activity$ActivityDate <- mdy(daily_activity$ActivityDate)
+daily_activity <- daily_activity%>%
+  mutate(numeric_day = wday(ActivityDate, week_start = 1),
+         day_week = factor(numeric_day, 
+                           levels = 1:7, labels = c("Monday", "Tuesday","Wednesday",
+                                                    "Thursday", "Friday", "Saturday",
+                                                    "Sunday")))
+average_daily <- daily_activity%>%
+  group_by(day_week)%>%
+  summarise(
+    avg_steps = mean(TotalSteps))
+View(average_daily)
+ggplot(data=average_daily, aes(x= day_week, y= avg_steps)) +geom_col(fill = "steelblue")
+head(heartrate)
+colSums(is.na(heartrate))
+str(heartrate)
+View(heartrate)
+summary(heartrate)
+heartrate$Time <- mdy_hms(heartrate$Time)
+heartrate <- heartrate%>%
+  rename(datetime = Time)
+heartrate <- heartrate%>%
+  mutate(
+    date = as.Date(ymd_hms(datetime)),
+    time = format(heartrate$datetime, "%H:%M:%S")
+  )
+View(heartrate)
+str(heartrate$time)
+heartrate$time <- as_hms(heartrate$time)
+str(heartrate$time)
+heartrate<- heartrate%>%
+  mutate(
+    period= case_when(
+      time >= as_hms("05:00:00") & time < as_hms("12:00:00") ~ "morning",
+      time >= as_hms("12:00:00") & time < as_hms("17:00:00") ~ "afternoon",
+      time >= as_hms("17:00:00") & time < as_hms("22:00:00") ~ "night",
+      TRUE ~ "bedtime"
+    )
+  )
+heart_rate <- heartrate%>%
+  group_by(period)%>%
+  summarise(avg_hr = mean(Value))
+View(heart_rate)
+ggplot(data = heart_rate, aes(x=period, y= avg_hr))+geom_col()
+heartrate <- heartrate%>%
+  mutate(numeric_day = wday(datetime, week_start = 1),
+         day_week = factor(numeric_day, 
+                           levels = 1:7, labels = c("Monday", "Tuesday","Wednesday",
+                                                    "Thursday", "Friday", "Saturday",
+                                                    "Sunday")))
+heart_rate <- heartrate%>%
+  group_by(day_week)%>%
+  summarise(avg_hr = mean(Value))
+View(heart_rate)
+ggplot(data = heart_rate, aes(x=day_week, y= avg_hr))+geom_col(fill = "steelblue")
+summary(hourly_steps)
+head(hourly_steps)
+#hourly_steps$ActivityHour <- mdy_hms(hourly_steps$ActivityHour)
+summary(hourly_Calories)
+head(hourly_Calories)
+#hourly_Calories$ActivityHour <- mdy_hms(hourly_Calories$ActivityHour)
+#combining both by Id and ActivityHour
+Steps_n_Cal <- inner_join(hourly_steps, hourly_Calories, by = c("Id", "ActivityHour"))
+View(Steps_n_Cal)
+Steps_n_Cal <- Steps_n_Cal%>%
+  mutate(
+    datetime = mdy_hms(ActivityHour),
+    date = as.Date(datetime),
+    time = format(datetime, "%H:%M:%S")
+  )
+Steps_n_Cal2 <- Steps_n_Cal%>%
+  select(-ActivityHour,-datetime)%>%
+  group_by(time)%>%
+  summarise(avg_steps = mean(StepTotal))
+View(Steps_n_Cal2)
+ggplot(data = Steps_n_Cal2, aes(x=time, y= avg_steps))+geom_point() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
